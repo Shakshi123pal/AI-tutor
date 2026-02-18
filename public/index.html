@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Tutor</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+
+    h1 {
+      color: #1f3c88;
+      text-align: center;
+    }
+
+    .teacher-avatar {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .teacher-avatar img {
+      width: 120px;
+      border-radius: 50%;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      justify-content: center;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 14px;
+      width: 50%;
+    }
+
+    select {
+      padding: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #1f3c88;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #162c63;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0px 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .code-block {
+      background: #0d1b2a;
+      color: #00ffcc;
+      padding: 15px;
+      border-radius: 6px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    audio {
+      width: 100%;
+    }
+
+    .loading {
+      text-align:center;
+      margin-bottom:15px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>AI Tutor</h1>
+
+    <!-- Teacher Image -->
+    <div class="teacher-avatar">
+      <img src="/teacher.png" alt="AI Tutor">
+    </div>
+
+    <!-- Input Section -->
+    <div class="search-box">
+      <input type="text" id="question" placeholder="Ask a placement question">
+
+      <select id="duration">
+        <option value="2">2 Minutes</option>
+        <option value="3">3 Minutes</option>
+        <option value="4">4 Minutes</option>
+        <option value="5">5 Minutes</option>
+      </select>
+
+      <button onclick="askTutor()">Ask</button>
+    </div>
+
+    <div id="loading" class="loading"></div>
+
+    <!-- Explanation -->
+    <div id="explanationCard" class="card" style="display:none;">
+      <h3>Explanation</h3>
+      <div id="explanation"></div>
+    </div>
+
+    <!-- Image -->
+    <div id="imageCard" class="card" style="display:none;">
+      <h3>Architecture Diagram</h3>
+      <div id="imageSection"></div>
+    </div>
+
+    <!-- Code -->
+    <div id="codeCard" class="card" style="display:none;">
+      <h3>Code Example</h3>
+      <div id="codeSection" class="code-block"></div>
+    </div>
+
+    <!-- Audio -->
+    <div id="audioCard" class="card" style="display:none;">
+      <h3>Audio Walkthrough</h3>
+      <div id="audioSection"></div>
+    </div>
+
+  </div>
+
+  <script>
+    async function askTutor() {
+
+      const question = document.getElementById("question").value;
+      const duration = document.getElementById("duration").value;
+
+      // Reset previous results
+      document.getElementById("loading").innerText = "Generating content...";
+      document.getElementById("explanationCard").style.display = "none";
+      document.getElementById("imageCard").style.display = "none";
+      document.getElementById("codeCard").style.display = "none";
+      document.getElementById("audioCard").style.display = "none";
+
+      const response = await fetch("/api/tutor/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          duration: Number(duration),
+          includeMedia: true
+        })
+      });
+
+      const data = await response.json();
+      const media = data.data.media;
+
+      document.getElementById("loading").innerText = "";
+
+      // Explanation
+      document.getElementById("explanation").innerText = data.data.explanation;
+      document.getElementById("explanationCard").style.display = "block";
+
+      // Image (Flux generated)
+      if (media.image) {
+        document.getElementById("imageSection").innerHTML =
+          `<img src="${media.image}" style="max-width:100%; border-radius:6px;">`;
+        document.getElementById("imageCard").style.display = "block";
+      }
+
+      // Code
+      if (media.codeExamples) {
+        document.getElementById("codeSection").innerText = media.codeExamples;
+        document.getElementById("codeCard").style.display = "block";
+      }
+
+      // Audio
+      if (media.audioPath) {
+        document.getElementById("audioSection").innerHTML =
+          `<audio controls src="${media.audioPath}"></audio>`;
+        document.getElementById("audioCard").style.display = "block";
+      }
+    }
+  </script>
+
+</body>
+</html>
+
+
+
