@@ -70,7 +70,7 @@ Uses selected duration parameter to control explanation length.
 
 ##  Project Structure
 
-
+```
 AI-TUTOR/
 │
 ├── public/
@@ -89,3 +89,4 @@ AI-TUTOR/
 ├── server.js
 ├── package.json
 └── README.md
+```
