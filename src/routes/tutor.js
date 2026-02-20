@@ -74,6 +74,7 @@ router.post('/ask', guardrailMiddleware, async (req, res) => {
       code: finalState.code,
       steps: finalState.steps || [],
       diagram: finalState.diagram,
+      media: finalState.media || {},
       topics: finalState.topics || [],
       level: finalState.level,
       timeComplexity: finalState.timeComplexity,

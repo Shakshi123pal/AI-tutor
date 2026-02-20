@@ -207,6 +207,15 @@ function generateAudioFile(text) {
 // HELPER: Generate SVG diagram image
 // ============================================================================
 
+// ============================================================================
+// HELPER: Generate external image URL (Pollinations POC)
+// ============================================================================
+function generateImageUrl(topic) {
+  // Pollinations simple prompt-based image generation (no API key)
+  return `https://image.pollinations.ai/prompt/${encodeURIComponent(topic + ' technical diagram')}`;
+}
+
+
 function generateImage(topic) {
   const filename = `diagram-${Date.now()}.svg`;
   const imageDir = path.join(__dirname, '../../../public/images');
@@ -355,7 +364,7 @@ async function mediaNode(state) {
       }
     }
 
-    // Return updated state with media
+    // Return updated state with media (include external imageUrl POC)
     return {
       ...state,
       media: {
@@ -364,7 +373,8 @@ async function mediaNode(state) {
         image: imagePath,
         audioScript: audioScriptResult.script,
         audioPath,
-        audioGenerationSuccess: audioSuccess
+        audioGenerationSuccess: audioSuccess,
+        imageUrl: generateImageUrl(topic)
       }
     };
 

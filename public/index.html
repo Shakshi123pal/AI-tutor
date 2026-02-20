@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html>
 <head>
   <title>AI Tutor - Premium</title>
@@ -1298,6 +1298,14 @@
         return;
       }
 
+      // RESET audio state for new question to prevent old audio from playing
+      if (currentAudioController) {
+        currentAudioController.stop();
+        currentAudioController = null;
+      }
+      const listenBtn = document.querySelector('[title="Play Audio Walkthrough"]');
+      if (listenBtn) listenBtn.textContent = '🎙️ Listen';
+
       document.getElementById('loading').innerText = 'Loading explanation from AI...';
       document.getElementById('explanationCard').classList.remove('visible');
       document.getElementById('teachingCard').classList.remove('visible');
@@ -1436,11 +1444,22 @@
 
         // Teaching board - show if we have explanation OR code
         if ((explanation && explanation !== 'No explanation available.') || code) {
-          const media = {
+          // Prefer server-provided media if available (includes imageUrl POC)
+          const media = (data.media && typeof data.media === 'object') ? {
+            image: data.media.image || diagram,
+            codeExamples: data.media.codeExamples || code,
+            audioPath: data.media.audioPath || audio,
+            audioScript: data.media.audioScript || null,
+            imageUrl: data.media.imageUrl || null
+          } : {
             image: diagram,
             codeExamples: code,
-            audioPath: audio
+            audioPath: audio,
+            audioScript: null
           };
+
+          console.log('Media object created:', { audioPath: media.audioPath, codeExamples: media.codeExamples ? media.codeExamples.substring(0, 50) : 'none' });
+
           renderTeachingBoard(media, question, {
             steps: steps,
             code: code,
@@ -1497,17 +1516,38 @@
     }
 
     // Animate typing effect for a step
-    function typeWriterEffect(element, text, speed = 30) {
+    function typeWriterEffect(element, text, speed = 30, startIndex = 0) {
       return new Promise((resolve) => {
-        let charIndex = 0;
-        element.textContent = '';
+        if (!window.teachingState) window.teachingState = {};
+        let charIndex = Number.isInteger(startIndex) ? startIndex : 0;
+
+        // Initialize full text on state if not already set for this step.
+        // This prevents duplicate text when resuming (which caused garbling).
+        if (!window.teachingState.currentStepText || window.teachingState.currentStepText !== text) {
+          element.textContent = '';
+          window.teachingState.currentStepText = text;
+          charIndex = 0;
+        }
+
+        // mark running state
+        window.teachingState.typewriterIndex = charIndex;
+        window.teachingState.typewriterRunning = true;
 
         function typeChar() {
+          // If typing has been paused/stopped externally, resolve and leave
+          if (!window.teachingState.typewriterRunning) {
+            resolve();
+            return;
+          }
+
           if (charIndex < text.length) {
             element.textContent += text.charAt(charIndex);
             charIndex++;
+            window.teachingState.typewriterIndex = charIndex;
             setTimeout(typeChar, speed);
           } else {
+            window.teachingState.typewriterRunning = false;
+            window.teachingState.typewriterIndex = charIndex;
             resolve();
           }
         }
@@ -1522,6 +1562,10 @@
         ? additionalData.steps 
         : parseExplanationSteps(document.getElementById('explanation').innerText || '');
       
+      // IMPORTANT: Ensure we preserve the full explanation text from the explanation card
+      // This guarantees the board shows exactly what the AI tutor returned
+      const fullExplanationText = document.getElementById('explanation').innerText || '';
+      
       const hasCode = currentBoardCode && currentBoardCode.trim().length > 0;
       const contentType = additionalData.contentType || 'both';
       // prefer server-provided follow-ups; fall back to cached lastFollowUps
@@ -1529,7 +1573,7 @@
       if ((!Array.isArray(followUpQuestions) || followUpQuestions.length === 0) && Array.isArray(lastFollowUps) && lastFollowUps.length > 0) {
         followUpQuestions = lastFollowUps;
       }
-      console.log('renderTeachingBoard: followUpQuestions ->', followUpQuestions, 'lastFollowUps ->', lastFollowUps);
+      console.log('renderTeachingBoard: followUpQuestions ->', followUpQuestions, 'lastFollowUps ->', lastFollowUps, 'fullExplanationText ->', fullExplanationText.substring(0, 100));
       const interviewFeedback = additionalData.interviewFeedback || { clarity: 0, technicalDepth: 0, coverage: 0, overallScore: 0 };
 
       // Determine which sections to show based on contentType
@@ -1575,8 +1619,9 @@
 
       const boardHtml = `
         <div class="teaching-board-container">
-          ${media.image ? `<img class="media-image" src="${media.image}" alt="Diagram" style="margin-bottom: 16px;">` : ''}
           <div class="blackboard-board">
+            <div style="padding:10px 14px; margin-bottom:12px; border-radius:6px; background: rgba(168,230,225,0.02); color: #cfeee9; font-weight:600;">Welcome to this topic: ${question}</div>
+            ${media.image ? `<div style="margin-bottom: 16px; border-radius: 8px; overflow: hidden; background: rgba(14, 165, 164, 0.05); border: 1px solid rgba(14, 165, 164, 0.15); padding: 12px;"><img class="media-image" src="${media.image}" alt="Diagram" style="width: 100%; height: auto; display: block; border-radius: 6px;"></div>` : ''}
             <div class="board-controls">
               ${showExplanation ? '<button class="board-tab-btn active" id="board-explain-tab" onclick="switchBoardMode(\'explain\')">📌 Explanation</button>' : ''}
               ${showCode && hasCode ? '<button class="board-tab-btn" id="board-code-tab" onclick="switchBoardMode(\'code\')">💻 Code</button>' : ''}
@@ -1584,11 +1629,11 @@
             </div>
             <div class="board-content-area" id="boardContent"></div>
             <div class="board-buttons">
-              ${showExplanation ? '<button class="board-btn" id="nextStepBtn" onclick="nextBoardStep()">Next Step ➜</button>' : ''}
-              <button class="board-btn secondary" onclick="playBoardAudio(\'${(media.audioPath || '').replace(/'/g, "\\'")}\');" title="Play Audio Walkthrough">🎙️ Listen</button>
-              <button class="board-btn secondary" id="resetBtn" onclick="resetBoardSteps()" style="display:none;">↻ Restart</button>
-              ${showCode && hasCode ? '<button class="board-btn secondary" id="copyCode" onclick="copyBoardCode()" title="Copy to Clipboard">📋 Copy</button>' : ''}
-            </div>
+                ${showExplanation ? '<button class="board-btn" id="nextStepBtn" onclick="nextBoardStep()">Next Step ➜</button>' : ''}
+                <button class="board-btn secondary" onclick="playBoardAudio()" title="Play Audio Walkthrough">🎙️ Listen</button>
+                <button class="board-btn secondary" id="resetBtn" onclick="resetBoardSteps()" style="display:none;">↻ Restart</button>
+                ${showCode && hasCode ? '<button class="board-btn secondary" id="copyCode" onclick="copyBoardCode()" title="Copy to Clipboard">📋 Copy</button>' : ''}
+              </div>
           </div>
           ${feedbackHtml}
         </div>
@@ -1624,6 +1669,13 @@
           });
         });
       
+      // Determine the exact text that should be read aloud by the Listen button.
+      // Prefer `media.audioScript` when provided by the backend. Otherwise use
+      // the steps (joined) for explanation mode or the code example for code mode.
+      const preferredScript = (media && media.audioScript) ? media.audioScript : null;
+      const stepsText = Array.isArray(steps) ? steps.join('\n') : '';
+      const displayText = preferredScript || (showExplanation ? stepsText : (hasCode ? currentBoardCode : fullExplanationText));
+
       // Store state
       window.teachingState = {
         steps: steps,
@@ -1631,8 +1683,22 @@
         mode: showExplanation ? 'explain' : (showCode ? 'code' : 'explain'),
         codeExample: currentBoardCode,
         totalSteps: steps.length,
-        contentType: contentType
+        contentType: contentType,
+        // The exact text to be used by TTS
+        displayText: displayText,
+        // IMPORTANT: Use fresh audioPath from THIS request (not cached from previous)
+        audioUrl: (media && media.audioPath) ? media.audioPath : null,
+        // Keep the original audio script separately so mode switches can prefer it
+        originalAudioScript: (media && media.audioScript) ? media.audioScript : null,
+        // IMPORTANT: Keep the full explanation text so the board displays exactly what AI returned
+        fullExplanation: fullExplanationText
       };
+
+      console.log('teachingState initialized:', { 
+        audioUrl: window.teachingState.audioUrl, 
+        fullExplanationLength: window.teachingState.fullExplanation ? window.teachingState.fullExplanation.length : 0,
+        displayTextLength: window.teachingState.displayText ? window.teachingState.displayText.length : 0
+      });
 
       const initialMode = showExplanation ? 'explain' : (showCode ? 'code' : 'explain');
       switchBoardMode(initialMode);
@@ -1712,8 +1778,21 @@
       contentArea.innerHTML = stepHtml;
       const stepContent = document.getElementById('stepContent');
 
-      // Typing animation effect (fast, ~50ms per char)
-      await typeWriterEffect(stepContent, stepText, 50);
+      // Ensure the teaching state stores the exact text being displayed so
+      // the Listen button reads the exact same content (requirement).
+      try {
+        // Reset typewriter index for fresh step (don't resume from previous step)
+        state.typewriterIndex = 0;
+        state.typewriterRunning = false;
+        state.currentStepText = null;
+        state.currentStep = stepIndex;
+        state.displayText = stepText || '';
+      } catch (e) {
+        // ignore
+      }
+
+      // Typing animation effect (fast, ~50ms per char). Start fresh from index 0.
+      await typeWriterEffect(stepContent, stepText, 50, 0);
     }
 
     function switchBoardMode(mode) {
@@ -1722,6 +1801,20 @@
 
       state.mode = mode;
       state.currentStep = -1;
+      
+      // Recompute the exact display text for TTS based on the new mode.
+      // For 'code' mode read the code example; for 'explain' use the full explanation
+      // text so the Listen button reads exactly what's displayed on the board.
+      try {
+        if (mode === 'code') {
+          state.displayText = state.codeExample || '';
+        } else {
+          // IMPORTANT: Prefer full explanation so audio matches what's shown on board
+          state.displayText = state.fullExplanation || (Array.isArray(state.steps) ? state.steps.join('\n') : '');
+        }
+      } catch (e) {
+        state.displayText = state.displayText || '';
+      }
 
       // Update button states - handle cases where tabs may not exist
       const explainTab = document.getElementById('board-explain-tab');
@@ -1740,11 +1833,38 @@
       const stepCounter = document.getElementById('stepCounter');
 
       if (mode === 'explain') {
-        contentArea.innerHTML = '<p style="color: #a8e6e1; margin: 0; padding: 8px 0;">Click "Next Step" to begin the walkthrough...</p>';
-        if (nextBtn) {
-          nextBtn.style.display = 'inline-block';
-          nextBtn.innerText = 'Next Step ➜';
-          nextBtn.onclick = () => nextBoardStep();
+        // Display the full explanation text that the AI tutor returned
+        // This ensures the board shows exactly what was provided by the AI
+        const fullText = state.fullExplanation || (Array.isArray(state.steps) ? state.steps.join('\n\n') : state.displayText || '');
+        console.log('switchBoardMode explain - fullText length:', fullText ? fullText.length : 0, 'fullText preview:', fullText ? fullText.substring(0, 100) : 'EMPTY');
+        
+        if (fullText && fullText.trim().length > 0) {
+          // Display full explanation with typewriter effect from start
+          const stepHtml = `
+            <div class="step-item" style="animation: slideInLeft 0.4s ease forwards; opacity: 1;">
+              <span class="step-text" id="stepContent" style="white-space: pre-wrap; word-wrap: break-word; color: #e6f7dd; font-size: 14px; line-height: 1.7;"></span>
+            </div>
+          `;
+          contentArea.innerHTML = stepHtml;
+          const stepContent = document.getElementById('stepContent');
+          
+          if (stepContent) {
+            state.typewriterIndex = 0;
+            state.typewriterRunning = false;
+            state.currentStepText = null;
+            // DO NOT auto-start animation. Wait for Listen click so audio and text sync properly.
+            // Animation will start in playBoardAudio when user clicks Listen.
+          } else {
+            console.error('stepContent element not found after innerHTML update');
+          }
+          
+          if (nextBtn) {
+            nextBtn.style.display = 'none';
+          }
+        } else {
+          console.warn('No explanation text available. fullExplanation:', state.fullExplanation ? state.fullExplanation.substring(0, 100) : 'null');
+          contentArea.innerHTML = '<p style="color: #a8e6e1; margin: 0; padding: 8px 0;">No explanation available.</p>';
+          if (nextBtn) nextBtn.style.display = 'none';
         }
         if (resetBtn) resetBtn.style.display = 'none';
         if (stepCounter) stepCounter.textContent = '';
@@ -1760,28 +1880,124 @@
         
         contentArea.innerHTML = `<pre style="margin: 0; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.6; color: #a8e6e1; font-family: 'Courier New', monospace;">${escaped}</pre>`;
         if (nextBtn) {
-          nextBtn.innerText = '← Back to Steps';
+          nextBtn.innerText = '← Back to Explanation';
           nextBtn.onclick = () => switchBoardMode('explain');
+          nextBtn.style.display = 'inline-block';
         }
         if (resetBtn) resetBtn.style.display = 'none';
         if (stepCounter) stepCounter.textContent = '';
       }
     }
 
-    function playBoardAudio(audioUrl) {
-      const btn = event && event.target ? event.target : document.querySelector('[title="Play Audio Walkthrough"]');
+    function playBoardAudio() {
+      const btn = (typeof event !== 'undefined' && event && event.target) ? event.target : document.querySelector('[title="Play Audio Walkthrough"]');
       if (!btn) return;
 
-      const isPlaying = document.getElementById('header').classList.contains('speaking');
+      const header = document.getElementById('header');
+      const isPlaying = header && header.classList.contains('speaking');
+
+      // Use the exact display text stored on the teaching state. Prefer the
+      // backend-provided `audioScript` (stored as displayText in state). If
+      // for some reason that's missing, fall back to the global explanation.
+      const state = window.teachingState || {};
+      const textToRead = state.displayText || (document.getElementById('explanation') && document.getElementById('explanation').innerText) || '';
+      const audioUrl = state.audioUrl || null;
 
       if (isPlaying) {
+        // Stop audio and pause typing. Leave the currently-displayed text as-is.
         if (currentAudioController) currentAudioController.stop();
+        if (window.teachingState) window.teachingState.typewriterRunning = false;
         currentAudioController = null;
         btn.textContent = '🎙️ Listen';
-      } else {
-        btn.textContent = '⏸️ Stop';
-        const explText = document.getElementById('explanation').innerText || '';
-        currentAudioController = playTextWithAvatar(explText, audioUrl);
+        return;
+      }
+
+      btn.textContent = '⏸️ Stop';
+      const stepContent = document.getElementById('stepContent');
+
+      // If backend provided an audio file, play it and use a moderate typing fallback
+      if (audioUrl) {
+        try {
+          const audio = new Audio(audioUrl);
+          audio.play().catch(() => {});
+          setHeaderSpeaking(true);
+          window.teachingState.typewriterRunning = true;
+          if (stepContent && textToRead && textToRead.trim().length > 0) {
+            // Moderate typing speed as a fallback when synced boundaries are not available
+            typeWriterEffect(stepContent, textToRead, 40, 0).catch(() => {});
+          }
+
+          currentAudioController = {
+            stop() { audio.pause(); audio.currentTime = 0; setHeaderSpeaking(false); if (window.teachingState) window.teachingState.typewriterRunning = false; }
+          };
+
+          audio.onended = () => {
+            setHeaderSpeaking(false);
+            window.teachingState.typewriterRunning = false;
+            btn.textContent = '🎙️ Listen';
+            currentAudioController = null;
+          };
+          return;
+        } catch (e) {
+          console.warn('Failed to play audioUrl, falling back to TTS', e);
+        }
+      }
+
+      // Use Web Speech API when available and attempt to sync text using onboundary events
+      if ('speechSynthesis' in window && textToRead && textToRead.trim().length > 0) {
+        try {
+          speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(textToRead);
+          utter.rate = 0.95;
+
+          utter.onstart = () => {
+            setHeaderSpeaking(true);
+            // ensure typing running flag is set so UI knows playback is ongoing
+            if (window.teachingState) window.teachingState.typewriterRunning = true;
+          };
+
+          // Use boundary events to reveal text as it's spoken (best-effort)
+          if ('onboundary' in utter) {
+            utter.onboundary = (ev) => {
+              try {
+                const idx = ev.charIndex || 0;
+                if (stepContent) stepContent.textContent = textToRead.substring(0, idx);
+              } catch (err) { /* ignore */ }
+            };
+            utter.onend = () => {
+              if (stepContent) stepContent.textContent = textToRead;
+              setHeaderSpeaking(false);
+              if (window.teachingState) window.teachingState.typewriterRunning = false;
+              btn.textContent = '🎙️ Listen';
+              currentAudioController = null;
+            };
+          } else {
+            // Fallback: no boundary events -> start a moderate typewriter to match speech
+            if (stepContent) {
+              window.teachingState.typewriterRunning = true;
+              typeWriterEffect(stepContent, textToRead, 40, 0).catch(() => {});
+            }
+            utter.onend = () => {
+              setHeaderSpeaking(false);
+              if (window.teachingState) window.teachingState.typewriterRunning = false;
+              btn.textContent = '🎙️ Listen';
+              currentAudioController = null;
+            };
+          }
+
+          speechSynthesis.speak(utter);
+          currentAudioController = { stop() { speechSynthesis.cancel(); setHeaderSpeaking(false); if (window.teachingState) window.teachingState.typewriterRunning = false; } };
+          return;
+        } catch (e) {
+          console.warn('TTS failed, falling back to typewriter only', e);
+        }
+      }
+
+      // Final fallback: show text with moderate typing speed
+      if (stepContent && textToRead && textToRead.trim().length > 0) {
+        window.teachingState.typewriterRunning = true;
+        typeWriterEffect(stepContent, textToRead, 40, 0).catch(() => {});
+        currentAudioController = { stop() { window.teachingState.typewriterRunning = false; setHeaderSpeaking(false); } };
       }
     }
 
@@ -1855,6 +2071,7 @@
   </script>
 </body>
 </html>
+
 
 
 
