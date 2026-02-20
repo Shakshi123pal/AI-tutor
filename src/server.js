@@ -2,19 +2,19 @@
  * Server Entry Point
  */
 
-require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
-
-console.log("Loaded GROQ KEY:", process.env.GROQ_API_KEY);
+// Load .env only in non-production (local) environments
+if (process.env.NODE_ENV !== 'production') {
+  require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
+}
 
 const app = require('./app');
 
 const PORT = process.env.PORT || 3000;
-const HOST = process.env.HOST || 'localhost';
 
-const server = app.listen(PORT, HOST, () => {
-  console.log(`\n✓ AI Tutor Server running at http://${HOST}:${PORT}`);
-  console.log(`✓ Health check: http://${HOST}:${PORT}/health`);
-  console.log(`✓ API documentation: http://${HOST}:${PORT}/\n`);
+const server = app.listen(PORT, () => {
+  console.log(`\n✓ AI Tutor Server running on port ${PORT}`);
+  console.log(`✓ Health check available at /health`);
+  console.log(`✓ API documentation root available at /`);
 });
 
 // Graceful shutdown

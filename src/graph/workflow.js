@@ -21,6 +21,9 @@ function createTutorGraph() {
     channels: {
       // Input channels
       question: { value: null },
+      // Mode and content selection controlled by frontend
+      mode: { value: null },
+      contentType: { value: null },
       durationMinutes: { value: null },
       includeMedia: { value: null },
 
@@ -30,14 +33,24 @@ function createTutorGraph() {
 
       // Content channels
       explanation: { value: null },
+      code: { value: null },
+      steps: { value: null },
+      diagram: { value: null },
+      topics: { value: null },
       media: { value: null },
 
       // Metadata channels
       complexity: { value: null },
       topic: { value: null },
+      level: { value: null },
+      timeComplexity: { value: null },
+      spaceComplexity: { value: null },
+      followUpQuestions: { value: null },
+      interviewFeedback: { value: null },
       wordCount: { value: null },
       estimatedMinutes: { value: null },
-      timestamp: { value: null }
+      timestamp: { value: null },
+      structuredResponse: { value: null }
     }
   });
 

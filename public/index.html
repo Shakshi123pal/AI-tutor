@@ -1,202 +1,1858 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>AI Tutor</title>
-
+  <title>AI Tutor - Premium</title>
   <style>
+    :root {
+      --primary: #1f3c88;
+      --secondary: #0ea5a4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f8;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+      background: linear-gradient(135deg, #f4f6f8 0%, #eef2f6 100%);
       margin: 0;
-      padding: 40px;
+      padding: 0;
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 900px;
-      margin: auto;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+      width: 100%;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 10;
     }
 
     h1 {
-      color: #1f3c88;
-      text-align: center;
+      color: var(--primary);
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
     }
 
-    .teacher-avatar {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .teacher-avatar img {
-      width: 120px;
+    .teacher-photo {
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
-      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      object-fit: cover;
+      box-shadow: 0 12px 32px rgba(31, 60, 136, 0.15);
+      border: 3px solid #fff;
+      background: #fff;
+      flex-shrink: 0;
+      transition: all 300ms ease;
     }
 
-    .search-box {
+    .header.speaking .teacher-photo {
+      transform: scale(1.08);
+      box-shadow: 0 16px 48px rgba(31, 60, 136, 0.18);
+    }
+
+    /* Input Section */
+    .input-row {
       display: flex;
-      gap: 10px;
-      margin-bottom: 30px;
-      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.6);
+      padding: 16px 20px;
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      align-items: center;
     }
 
-    input {
-      padding: 10px;
+    input[type="text"], select {
+      padding: 11px 14px;
       font-size: 14px;
-      width: 50%;
+      font-weight: 500;
+      border: 1px solid #d5dce3;
+      border-radius: 8px;
+      outline: none;
+      background: white;
+      transition: all 260ms ease;
+      flex: 1;
+      min-width: 120px;
     }
 
-    select {
-      padding: 10px;
+    input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(31, 60, 136, 0.1);
     }
 
     button {
-      padding: 10px 20px;
-      background: #1f3c88;
+      padding: 11px 24px;
+      background: var(--primary);
       color: white;
       border: none;
+      border-radius: 8px;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(31, 60, 136, 0.15);
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 280ms ease;
     }
 
     button:hover {
-      background: #162c63;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(31, 60, 136, 0.22);
     }
 
-    .card {
-      background: white;
-      padding: 25px;
-      margin-bottom: 20px;
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: var(--secondary);
+      box-shadow: 0 8px 20px rgba(14, 165, 164, 0.15);
+    }
+
+    button.secondary:hover {
+      box-shadow: 0 12px 28px rgba(14, 165, 164, 0.22);
+    }
+
+    /* Toggle Buttons */
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.4);
+      padding: 8px;
       border-radius: 8px;
-      box-shadow: 0px 2px 10px rgba(0,0,0,0.05);
+      border: 1px solid rgba(31, 60, 136, 0.1);
     }
 
-    .code-block {
-      background: #0d1b2a;
-      color: #00ffcc;
-      padding: 15px;
+    .toggle-btn {
+      padding: 8px 14px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
       border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 200ms ease;
+      box-shadow: none;
+    }
+
+    .toggle-btn:hover {
+      background: rgba(31, 60, 136, 0.06);
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(31, 60, 136, 0.2);
+    }
+
+    .controls-section {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Messages */
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 14px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .error-message {
+      color: var(--danger);
+      padding: 16px;
+      background: rgba(239, 68, 68, 0.1);
+      border-radius: 8px;
+      border-left: 3px solid var(--danger);
+      margin-bottom: 16px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      padding: 28px 32px;
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      transition: all 340ms ease;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .card.visible {
+      display: block;
+      animation: slideIn 0.3s ease;
+    }
+
+    .card h3 {
+      margin: 0 0 16px 0;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Code & Content */
+    .code-block {
+      background: #0b1220;
+      color: #a7f3d0;
+      padding: 16px;
+      border-radius: 8px;
       overflow-x: auto;
       white-space: pre-wrap;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      border: 1px solid #1e3a2f;
+    }
+
+    .explanation-text {
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    /* Blackboard Teaching */
+    .blackboard {
+      background: linear-gradient(180deg, #0b2a12 0%, #081f0f 100%);
+      color: #e6f7dd;
+      padding: 20px;
+      border-radius: 8px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(14, 165, 164, 0.1);
+    }
+
+    .blackboard-header {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .blackboard-tab {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #d4f4d0;
+      font-weight: 600;
+      font-size: 12px;
+      transition: all 200ms ease;
+    }
+
+    .blackboard-tab:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .blackboard-tab.active {
+      background: rgba(14, 165, 164, 0.2);
+      border-color: rgba(14, 165, 164, 0.4);
+      box-shadow: 0 4px 12px rgba(14, 165, 164, 0.2);
+    }
+
+    .blackboard-content {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 400px;
+      padding: 12px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .blackboard-content pre {
+      margin: 0;
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      line-height: 1.7;
+    }
+
+    .play-btn {
+      align-self: flex-end;
+      background: var(--secondary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(14, 165, 164, 0.3);
+      transition: all 200ms ease;
+      flex-shrink: 0;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.1);
+    }
+
+    /* Difficulty Badge */
+    .difficulty-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+    .difficulty-beginner {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    .difficulty-medium {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+    }
+
+    .difficulty-advanced {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+    }
+
+    /* Follow-up Section */
+    .followup-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .followup-questions {
+      background: rgba(31, 60, 136, 0.05);
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 3px solid var(--primary);
+      margin-top: 12px;
+    }
+
+    .followup-questions h4 {
+      margin: 0 0 12px 0;
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    .followup-questions ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .followup-questions li {
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Progress Tracker */
+    .progress-tracker {
+      background: var(--card);
+      padding: 16px 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      margin-top: 20px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .progress-tracker.visible {
+      display: block;
+    }
+
+    .progress-tracker h4 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .topics-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topic-tag {
+      background: rgba(31, 60, 136, 0.1);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
     audio {
       width: 100%;
+      margin-top: 8px;
     }
 
-    .loading {
-      text-align:center;
-      margin-bottom:15px;
+    /* Follow-up Questions Section */
+    .followup-section {
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.08), rgba(31, 60, 136, 0.08));
+      padding: 20px 24px;
+      border-radius: 12px;
+      border-left: 4px solid var(--secondary);
+      margin-top: 24px;
+      border: 1px solid rgba(14, 165, 164, 0.15);
     }
 
+    .followup-section h4 {
+      margin: 0 0 16px 0;
+      color: var(--secondary);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .followup-section ol {
+      margin: 0;
+      padding: 0 0 0 24px;
+      list-style-position: outside;
+    }
+
+    .followup-section li {
+      margin-bottom: 10px;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: all 200ms ease;
+      background: transparent;
+    }
+
+    .followup-section li:hover {
+      background: rgba(14, 165, 164, 0.15);
+      transform: translateX(4px);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .followup-section li:active {
+      transform: translateX(2px);
+    }
+
+    .media-image {
+      max-width: 100%;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    /* ========== INTERACTIVE BLACKBOARD STYLES ========== */
+    .teaching-board-container {
+      width: 100%;
+    }
+
+    .blackboard-board {
+      background: linear-gradient(135deg, #0a1f1a 0%, #051410 100%);
+      border: 2px solid rgba(14, 165, 164, 0.3);
+      border-radius: 12px;
+      padding: 28px;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .blackboard-board::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(14, 165, 164, 0.03) 2px,
+          rgba(14, 165, 164, 0.03) 4px
+        );
+      pointer-events: none;
+      border-radius: 10px;
+    }
+
+    .board-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(14, 165, 164, 0.2);
+    }
+
+    .board-tab-btn {
+      padding: 10px 18px;
+      background: rgba(14, 165, 164, 0.15);
+      color: #a8e6e1;
+      border: 1px solid rgba(14, 165, 164, 0.3);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      transition: all 220ms ease;
+    }
+
+    .board-tab-btn:hover {
+      background: rgba(14, 165, 164, 0.25);
+      border-color: rgba(14, 165, 164, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .board-tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.35) 0%, rgba(14, 165, 164, 0.25) 100%);
+      color: #e8f7f5;
+      border-color: rgba(14, 165, 164, 0.6);
+      box-shadow: 0 0 16px rgba(14, 165, 164, 0.25);
+    }
+
+    .board-step-counter {
+      margin-left: auto;
+      font-size: 12px;
+      color: rgba(168, 230, 225, 0.7);
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .board-content-area {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 420px;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 8px;
+      border: 1px solid rgba(14, 165, 164, 0.15);
+      position: relative;
+      z-index: 2;
+      scroll-behavior: smooth;
+    }
+
+    .board-content-area::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .board-content-area::-webkit-scrollbar-track {
+      background: rgba(14, 165, 164, 0.1);
+      border-radius: 3px;
+    }
+
+    .board-content-area::-webkit-scrollbar-thumb {
+      background: rgba(14, 165, 164, 0.4);
+      border-radius: 3px;
+    }
+
+    .board-content-area::-webkit-scrollbar-thumb:hover {
+      background: rgba(14, 165, 164, 0.6);
+    }
+
+    .step-item {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(14, 165, 164, 0.12);
+      animation: slideInLeft 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    .step-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .step-number {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.3) 0%, rgba(14, 165, 164, 0.15) 100%);
+      color: #a8e6e1;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 12px;
+      margin-right: 10px;
+      border: 1px solid rgba(14, 165, 164, 0.3);
+    }
+
+    .step-text {
+      display: inline;
+      color: #e6f7dd;
+      font-size: 14px;
+      line-height: 1.7;
+      word-break: break-word;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #a8e6e1;
+      margin-left: 2px;
+      animation: blink 0.6s ease infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .code-display {
+      background: #0a1520;
+      border: 1px solid rgba(14, 165, 164, 0.2);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: 'Fira Code', 'Monaco', 'Courier New', monospace;
+      font-size: 13px;
+      color: #a7f3d0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-x: auto;
+      line-height: 1.6;
+      animation: slideInLeft 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    .board-buttons {
+      display: flex;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .board-btn {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, var(--secondary) 0%, rgba(14, 165, 164, 0.8) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 220ms ease;
+      box-shadow: 0 6px 16px rgba(14, 165, 164, 0.25);
+    }
+
+    .board-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(14, 165, 164, 0.35);
+    }
+
+    .board-btn:active {
+      transform: translateY(-1px);
+    }
+
+    .board-btn.secondary {
+      background: rgba(168, 230, 225, 0.15);
+      border: 1px solid rgba(14, 165, 164, 0.3);
+      color: #a8e6e1;
+      box-shadow: none;
+    }
+
+    .board-btn.secondary:hover {
+      background: rgba(168, 230, 225, 0.25);
+    }
+
+    @media (max-width: 768px) {
+      .input-row {
+        flex-direction: column;
+      }
+
+      input[type="text"], select {
+        width: 100%;
+      }
+
+      .controls-section {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .toggle-group {
+        width: 100%;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+
+    /* Sidebar Layout */
+    .main-wrapper {
+      display: flex;
+      gap: 0;
+      flex-grow: 1;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, rgba(31, 60, 136, 0.05), rgba(14, 165, 164, 0.05));
+      border-right: 1px solid rgba(31, 60, 136, 0.1);
+      padding: 20px 16px;
+      overflow-y: auto;
+      max-height: calc(100vh - 200px);
+      flex-shrink: 0;
+      transition: transform 300ms ease, width 300ms ease;
+      z-index: 100;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      border-right: none;
+      overflow: hidden;
+    }
+
+    .sidebar-toggle {
+      position: fixed;
+      right: auto;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 60px;
+      background: var(--primary);
+      border: none;
+      border-radius: 0 8px 8px 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      z-index: 99;
+      box-shadow: 2px 4px 12px rgba(31, 60, 136, 0.2);
+      transition: all 300ms ease;
+    }
+
+    .sidebar-toggle:hover {
+      box-shadow: 4px 8px 20px rgba(31, 60, 136, 0.3);
+    }
+
+    .sidebar-toggle.hidden {
+      left: -40px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .content-wrapper {
+      flex-grow: 1;
+      overflow-x: hidden;
+    }
+
+    .sidebar h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0 0 12px 0;
+      padding: 0 8px;
+    }
+
+    .topic-group {
+      margin-bottom: 12px;
+    }
+
+    .topic-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 8px;
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 13px;
+      border-radius: 6px;
+      transition: all 200ms ease;
+      user-select: none;
+    }
+
+    .topic-header:hover {
+      background: rgba(31, 60, 136, 0.1);
+      transform: translateX(2px);
+    }
+
+    .topic-header.expanded .expand-icon {
+      transform: rotate(90deg);
+    }
+
+    .expand-icon {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      transition: transform 200ms ease;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .topic-items {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 300ms ease;
+      margin-left: 8px;
+    }
+
+    .topic-items.expanded {
+      max-height: 500px;
+    }
+
+    .topic-item {
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      border-left: 2px solid transparent;
+      transition: all 200ms ease;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topic-item:hover {
+      background: rgba(14, 165, 164, 0.15);
+      border-left-color: var(--secondary);
+      transform: translateX(2px);
+    }
+
+    .topic-item.nested-2 {
+      margin-left: 8px;
+      padding-left: 8px;
+    }
+
+    .topic-item-icon {
+      font-size: 10px;
+    }
+
+    /* Quick Follow-up Buttons */
+    .followup-quick-btn {
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.08), rgba(31, 60, 136, 0.08));
+      border: 2px solid rgba(14, 165, 164, 0.2);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 200ms ease;
+      text-align: left;
+      font-family: inherit;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .followup-quick-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 500ms ease;
+    }
+
+    .followup-quick-btn:hover {
+      border-color: var(--secondary);
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.15), rgba(31, 60, 136, 0.12));
+      box-shadow: 0 4px 12px rgba(14, 165, 164, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .followup-quick-btn:hover::before {
+      left: 100%;
+    }
+
+    .followup-quick-btn:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 240px;
+        max-height: 100vh;
+        border-radius: 0;
+        z-index: 101;
+        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .sidebar.collapsed {
+        transform: translateX(-100%);
+      }
+
+      .main-wrapper {
+        position: relative;
+      }
+
+      .content-wrapper {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 
 <body>
+  <!-- Sidebar Toggle -->
+  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
 
-  <div class="container">
+  <div class="main-wrapper">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <h3>📚 Topics</h3>
 
-    <h1>AI Tutor</h1>
+      <!-- DSA -->
+      <div class="topic-group">
+        <div class="topic-header" onclick="toggleTopicGroup(this)">
+          <span class="expand-icon">›</span>
+          <span>DSA</span>
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" onclick="selectTopic('Array basics and operations')"><span class="topic-item-icon">📦</span>Arrays</div>
+          <div class="topic-item" onclick="selectTopic('Linear search algorithm')"><span class="topic-item-icon">🔍</span>Searching</div>
+          <div class="topic-items nested-2">
+            <div class="topic-item nested-2" onclick="selectTopic('Linear search implementation')"><span class="topic-item-icon">→</span>Linear Search</div>
+            <div class="topic-item nested-2" onclick="selectTopic('Binary search on sorted arrays')"><span class="topic-item-icon">→</span>Binary Search</div>
+          </div>
+          <div class="topic-item" onclick="selectTopic('Recursion and recursive functions')"><span class="topic-item-icon">🔄</span>Recursion</div>
+          <div class="topic-item" onclick="selectTopic('Dynamic programming optimization')"><span class="topic-item-icon">⚡</span>Dynamic Programming</div>
+        </div>
+      </div>
 
-    <!-- Teacher Image -->
-    <div class="teacher-avatar">
-      <img src="/teacher.png" alt="AI Tutor">
+      <!-- MERN Stack -->
+      <div class="topic-group">
+        <div class="topic-header" onclick="toggleTopicGroup(this)">
+          <span class="expand-icon">›</span>
+          <span>MERN Stack</span>
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" onclick="selectTopic('MongoDB database operations')"><span class="topic-item-icon">🗄️</span>MongoDB</div>
+          <div class="topic-item" onclick="selectTopic('Express.js framework and routing')"><span class="topic-item-icon">⚙️</span>Express</div>
+          <div class="topic-item" onclick="selectTopic('React components and hooks')"><span class="topic-item-icon">⚛️</span>React</div>
+          <div class="topic-item" onclick="selectTopic('Node.js runtime and modules')"><span class="topic-item-icon">📦</span>Node.js</div>
+        </div>
+      </div>
+
+      <!-- System Design -->
+      <div class="topic-group">
+        <div class="topic-header" onclick="toggleTopicGroup(this)">
+          <span class="expand-icon">›</span>
+          <span>System Design</span>
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" onclick="selectTopic('Load balancing strategies and implementation')"><span class="topic-item-icon">⚖️</span>Load Balancing</div>
+          <div class="topic-item" onclick="selectTopic('Caching mechanisms and cache invalidation')"><span class="topic-item-icon">💾</span>Caching</div>
+          <div class="topic-item" onclick="selectTopic('Database scaling and sharding')"><span class="topic-item-icon">📊</span>Database Scaling</div>
+        </div>
+      </div>
+
+      <!-- OOP & Tech Concepts -->
+      <div class="topic-group">
+        <div class="topic-header" onclick="toggleTopicGroup(this)">
+          <span class="expand-icon">›</span>
+          <span>OOP & Tech</span>
+        </div>
+        <div class="topic-items">
+          <div class="topic-item" onclick="selectTopic('Object-oriented programming principles')"><span class="topic-item-icon">🔧</span>OOP Concepts</div>
+          <div class="topic-item" onclick="selectTopic('Design patterns in software development')"><span class="topic-item-icon">🎨</span>Design Patterns</div>
+          <div class="topic-item" onclick="selectTopic('RESTful API design principles')"><span class="topic-item-icon">🌐</span>REST APIs</div>
+        </div>
+      </div>
     </div>
 
-    <!-- Input Section -->
-    <div class="search-box">
-      <input type="text" id="question" placeholder="Ask a placement question">
+    <!-- Main Content -->
+    <div class="content-wrapper">
+      <div class="container">
 
-      <select id="duration">
-        <option value="2">2 Minutes</option>
-        <option value="3">3 Minutes</option>
-        <option value="4">4 Minutes</option>
-        <option value="5">5 Minutes</option>
-      </select>
+        <!-- Header -->
+        <div class="header" id="header">
+          <img src="/teacher.png" alt="AI Tutor" class="teacher-photo" id="teacherPhoto">
+          <h1>AI Tutor</h1>
+        </div>
 
-      <button onclick="askTutor()">Ask</button>
+        <!-- Input Section -->
+        <div class="input-row">
+          <input type="text" id="question" placeholder="Ask a placement question about DSA, System Design, etc...">
+          <select id="duration">
+            <option value="2">2 Min</option>
+            <option value="3" selected>3 Min</option>
+            <option value="4">4 Min</option>
+            <option value="5">5 Min</option>
+          </select>
+          <button onclick="askTutor()">Ask</button>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="controls-section">
+          <div>
+            <div class="control-label">📚 Mode</div>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="btn-learn" onclick="setMode('learn')">Learn</button>
+              <button class="toggle-btn" id="btn-interview" onclick="setMode('interview')">Interview</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="control-label">📝 Content</div>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="btn-both" onclick="setContentType('both')">Both</button>
+              <button class="toggle-btn" id="btn-explain" onclick="setContentType('explain')">Explain</button>
+              <button class="toggle-btn" id="btn-code" onclick="setContentType('code')">Code</button>
+            </div>
+          </div>
+          <div style="margin-left: auto; display:flex; gap:8px; align-items:center;">
+            <button class="toggle-btn" id="btn-generate-plan" onclick="openLearningPlanForm()">Generate Learning Plan</button>
+          </div>
+        </div>
+
+        <div id="loading" class="loading"></div>
+
+        <!-- Learning Plan Card -->
+        <div id="learningPlanCard" class="card">
+          <h3>🗺️ Personalized Learning Roadmap</h3>
+          <div id="learningPlanContent" class="explanation-text"></div>
+        </div>
+
+        <!-- Learning Plan Modal / Form -->
+        <div id="learningPlanModal" style="display:none; position:fixed; left:0; right:0; top:0; bottom:0; background: rgba(0,0,0,0.4); align-items:center; justify-content:center; z-index:200;">
+          <div style="background: white; padding: 20px; border-radius: 8px; width: 360px; margin: 80px auto; box-shadow: 0 8px 30px rgba(0,0,0,0.2);">
+            <h4 style="margin-top:0;">Generate Learning Plan</h4>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <label>Time frame (days):</label>
+              <select id="planDuration">
+                <option value="7">7 days</option>
+                <option value="14" selected>14 days</option>
+                <option value="30">30 days</option>
+              </select>
+
+              <label>Target:</label>
+              <select id="planTarget">
+                <option value="Internship">Internship</option>
+                <option value="Placement" selected>Placement</option>
+                <option value="FAANG">FAANG</option>
+                <option value="Product-based company">Product-based company</option>
+              </select>
+
+              <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+                <button class="secondary" onclick="closeLearningPlanForm()">Cancel</button>
+                <button onclick="submitLearningPlan()">Generate</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explanation Card -->
+        <div id="explanationCard" class="card">
+          <h3>📖 Explanation</h3>
+          <div id="explanation" class="explanation-text"></div>
+        </div>
+
+        <!-- Teaching Board Card -->
+        <div id="teachingCard" class="card">
+          <h3>✏️ Teaching Board</h3>
+          <div id="teachingBoard"></div>
+        </div>
+
+        <!-- Audio Card -->
+        <div id="audioCard" class="card">
+          <h3>🎙️ Audio Walkthrough</h3>
+          <div id="audioSection"></div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div id="progressTracker" class="progress-tracker">
+          <h4>📊 Topics Covered</h4>
+          <div id="topicsList" class="topics-list"></div>
+        </div>
+
+      </div>
     </div>
-
-    <div id="loading" class="loading"></div>
-
-    <!-- Explanation -->
-    <div id="explanationCard" class="card" style="display:none;">
-      <h3>Explanation</h3>
-      <div id="explanation"></div>
-    </div>
-
-    <!-- Image -->
-    <div id="imageCard" class="card" style="display:none;">
-      <h3>Architecture Diagram</h3>
-      <div id="imageSection"></div>
-    </div>
-
-    <!-- Code -->
-    <div id="codeCard" class="card" style="display:none;">
-      <h3>Code Example</h3>
-      <div id="codeSection" class="code-block"></div>
-    </div>
-
-    <!-- Audio -->
-    <div id="audioCard" class="card" style="display:none;">
-      <h3>Audio Walkthrough</h3>
-      <div id="audioSection"></div>
-    </div>
-
   </div>
 
   <script>
-    async function askTutor() {
+    // Global state
+    let currentMode = 'learn';
+    let currentContentType = 'both';
+    let currentAudioController = null;
+    let topicsCovered = JSON.parse(localStorage.getItem('tutorTopics')) || [];
+    let currentBoardCode = '';
+    let sidebarOpen = true;
+    // Cache follow-up questions so they can be shown if a response returns none
+    let lastFollowUps = JSON.parse(localStorage.getItem('lastFollowUps') || '[]');
 
-      const question = document.getElementById("question").value;
-      const duration = document.getElementById("duration").value;
+    /**
+     * Sidebar Functions
+     */
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const toggle = document.getElementById('sidebarToggle');
+      sidebarOpen = !sidebarOpen;
 
-      // Reset previous results
-      document.getElementById("loading").innerText = "Generating content...";
-      document.getElementById("explanationCard").style.display = "none";
-      document.getElementById("imageCard").style.display = "none";
-      document.getElementById("codeCard").style.display = "none";
-      document.getElementById("audioCard").style.display = "none";
+      if (sidebarOpen) {
+        sidebar.classList.remove('collapsed');
+        toggle.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('collapsed');
+        toggle.classList.add('hidden');
+      }
+    }
 
-      const response = await fetch("/api/tutor/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question,
-          duration: Number(duration),
-          includeMedia: true
-        })
+    function toggleTopicGroup(header) {
+      const items = header.nextElementSibling;
+      const icon = header.querySelector('.expand-icon');
+
+      // Close other open groups
+      document.querySelectorAll('.topic-header.expanded').forEach(h => {
+        if (h !== header) {
+          h.classList.remove('expanded');
+          h.nextElementSibling.classList.remove('expanded');
+        }
       });
 
-      const data = await response.json();
-      const media = data.data.media;
+      // Toggle current group
+      header.classList.toggle('expanded');
+      items.classList.toggle('expanded');
+    }
 
-      document.getElementById("loading").innerText = "";
+    function selectTopic(topic) {
+      const input = document.getElementById('question');
+      input.value = topic;
+      input.focus();
 
-      // Explanation
-      document.getElementById("explanation").innerText = data.data.explanation;
-      document.getElementById("explanationCard").style.display = "block";
+      // Auto-trigger ask after filling
+      console.log('selectTopic clicked:', topic);
+      setTimeout(() => askTutor(), 300);
+    }
 
-      // Image (Flux generated)
-      if (media.image) {
-        document.getElementById("imageSection").innerHTML =
-          `<img src="${media.image}" style="max-width:100%; border-radius:6px;">`;
-        document.getElementById("imageCard").style.display = "block";
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('btn-learn').classList.toggle('active', mode === 'learn');
+      document.getElementById('btn-interview').classList.toggle('active', mode === 'interview');
+    }
+
+    function setContentType(type) {
+      currentContentType = type;
+      document.getElementById('btn-both').classList.toggle('active', type === 'both');
+      document.getElementById('btn-explain').classList.toggle('active', type === 'explain');
+      document.getElementById('btn-code').classList.toggle('active', type === 'code');
+    }
+
+    function setHeaderSpeaking(on) {
+      const header = document.getElementById('header');
+      if (on) header.classList.add('speaking');
+      else header.classList.remove('speaking');
+    }
+
+    function playTextWithAvatar(text, audioUrl) {
+      setHeaderSpeaking(true);
+      let audio = null;
+      let utter = null;
+
+      if (audioUrl) {
+        audio = new Audio(audioUrl);
+        audio.play().catch(() => {
+          if ('speechSynthesis' in window) {
+            utter = new SpeechSynthesisUtterance(text);
+            utter.rate = 0.9;
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utter);
+            utter.onend = () => setHeaderSpeaking(false);
+          } else {
+            setHeaderSpeaking(false);
+          }
+        });
+        audio.onended = () => setHeaderSpeaking(false);
+      } else if ('speechSynthesis' in window) {
+        utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 0.9;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utter);
+        utter.onstart = () => setHeaderSpeaking(true);
+        utter.onend = () => setHeaderSpeaking(false);
+      } else {
+        setHeaderSpeaking(false);
       }
 
-      // Code
-      if (media.codeExamples) {
-        document.getElementById("codeSection").innerText = media.codeExamples;
-        document.getElementById("codeCard").style.display = "block";
+      return {
+        stop() {
+          if (audio) { audio.pause(); audio.currentTime = 0; }
+          if (utter) speechSynthesis.cancel();
+          setHeaderSpeaking(false);
+        }
+      };
+    }
+
+    function updateProgressTracker() {
+      const tracker = document.getElementById('progressTracker');
+      const list = document.getElementById('topicsList');
+
+      if (topicsCovered.length === 0) {
+        tracker.classList.remove('visible');
+        return;
       }
 
-      // Audio
-      if (media.audioPath) {
-        document.getElementById("audioSection").innerHTML =
-          `<audio controls src="${media.audioPath}"></audio>`;
-        document.getElementById("audioCard").style.display = "block";
+      tracker.classList.add('visible');
+      list.innerHTML = topicsCovered
+        .filter((v, i, a) => a.indexOf(v) === i)
+        .map(t => `<span class="topic-tag">${t}</span>`)
+        .join('');
+    }
+
+    async function askTutor() {
+      const question = document.getElementById('question').value.trim();
+      if (!question) {
+        alert('Please enter a question');
+        return;
+      }
+
+      document.getElementById('loading').innerText = 'Loading explanation from AI...';
+      document.getElementById('explanationCard').classList.remove('visible');
+      document.getElementById('teachingCard').classList.remove('visible');
+      document.getElementById('audioCard').classList.remove('visible');
+
+      try {
+        // Set up timeout controller
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 second timeout
+
+        const response = await fetch('/api/tutor/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question,
+            duration: Number(document.getElementById('duration').value),
+            mode: currentMode,
+            contentType: currentContentType,
+            includeMedia: true
+          }),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        // If API returned non-2xx, handle specific statuses and stop
+        if (!response.ok) {
+          // Generic server error for non-2xx responses
+          let errText = '';
+          try { errText = await response.text(); } catch (e) { /* ignore */ }
+          console.error('API returned error', response.status, errText);
+          document.getElementById('loading').innerText = '';
+          const msg = `Server error: ${response.status}`;
+          document.getElementById('explanation').innerHTML = `<div class="error-message">${msg}</div>`;
+          document.getElementById('explanationCard').classList.add('visible');
+          return;
+        }
+
+        // Parse JSON safely
+        let payload;
+        try {
+          payload = await response.json();
+        } catch (e) {
+          console.error('Failed to parse JSON response', e);
+          document.getElementById('loading').innerText = '';
+          document.getElementById('explanation').innerHTML = `<div class="error-message">Invalid response from server.</div>`;
+          document.getElementById('explanationCard').classList.add('visible');
+          return;
+        }
+
+        // Log payload for debugging
+        console.log('API response payload:', payload);
+
+        document.getElementById('loading').innerText = '';
+
+        // Support multiple payload shapes safely:
+        // New structured format: { explanation, code, steps, topics, level, timeComplexity, ... }
+        // Legacy format support: payload.data?.explanation
+        const data = payload.data ? payload.data : payload;
+
+        // Check if this is a non-placement query (explanation is null but message exists)
+        if (data.explanation === null && data.message) {
+          console.warn('Non-placement query detected:', data.message);
+          document.getElementById('explanation').innerHTML = `<div class="error-message">${data.message}</div>`;
+          document.getElementById('explanationCard').classList.add('visible');
+          document.getElementById('teachingCard').classList.remove('visible');
+          document.getElementById('audioCard').classList.remove('visible');
+          return;
+        }
+
+        // Extract all structured fields from response
+        const explanation = data.explanation || 'No explanation available.';
+        const code = data.code || '';
+        const steps = data.steps || [];
+        const topics = data.topics || [];
+        const level = data.level || 'Beginner';
+        const timeComplexity = data.timeComplexity || '';
+        const spaceComplexity = data.spaceComplexity || '';
+        const followUpQuestions = data.followUpQuestions || [];
+        console.log('askTutor: followUpQuestions from server ->', followUpQuestions);
+        // update cached follow-ups when backend provides them
+        if (Array.isArray(followUpQuestions) && followUpQuestions.length > 0) {
+          lastFollowUps = followUpQuestions.slice(0, 5);
+        }
+        const interviewFeedback = data.interviewFeedback || { clarity: 0, technicalDepth: 0, coverage: 0, overallScore: 0 };
+        const diagram = data.diagram || '';
+        const audio = data.audio || '';
+        const contentType = data.metadata?.contentType || currentContentType;
+
+        // Track topics
+        topics.forEach(topic => {
+          if (!topicsCovered.includes(topic)) {
+            topicsCovered.push(topic);
+          }
+        });
+        localStorage.setItem('tutorTopics', JSON.stringify(topicsCovered));
+        updateProgressTracker();
+
+        // Display explanation with complexity badge and complexity info
+        let explHtml = `<pre style="margin:0; white-space:pre-wrap; line-height:1.8; font-size:14px;">${explanation}</pre>`;
+
+        // Add complexity badge
+        const levelLower = level.toLowerCase();
+        const badgeClass = {
+          'beginner': 'difficulty-beginner',
+          'intermediate': 'difficulty-medium',
+          'advanced': 'difficulty-advanced'
+        }[levelLower] || 'difficulty-medium';
+
+        const badgeEmoji = levelLower === 'beginner' ? '🟢' :
+          levelLower === 'advanced' ? '🔴' : '🟡';
+
+        // Add complexity information
+        let complexityHtml = '';
+        if (timeComplexity || spaceComplexity) {
+          complexityHtml = '<div class="complexity-info" style="margin-top: 12px; padding: 8px; background: rgba(14, 165, 164, 0.1); border-radius: 6px; font-size: 13px;">';
+          if (timeComplexity) complexityHtml += `<div>⏱️ Time: <code>${timeComplexity}</code></div>`;
+          if (spaceComplexity) complexityHtml += `<div>💾 Space: <code>${spaceComplexity}</code></div>`;
+          complexityHtml += '</div>';
+        }
+
+        // Add topics tags if available
+        let topicsHtml = '';
+        if (topics.length > 0) {
+          topicsHtml = '<div class="topics-info" style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">';
+          topics.forEach(topic => {
+            topicsHtml += `<span class="topic-tag" style="display: inline-block; padding: 4px 8px; background: rgba(31, 60, 136, 0.15); border-radius: 4px; font-size: 12px; color: var(--primary);">${topic}</span>`;
+          });
+          topicsHtml += '</div>';
+        }
+
+        document.getElementById('explanation').innerHTML = 
+          `<span class="difficulty-badge ${badgeClass}">${badgeEmoji} ${level}</span>${explHtml}${complexityHtml}${topicsHtml}`;
+
+        document.getElementById('explanationCard').classList.add('visible');
+
+        // Teaching board - show if we have explanation OR code
+        if ((explanation && explanation !== 'No explanation available.') || code) {
+          const media = {
+            image: diagram,
+            codeExamples: code,
+            audioPath: audio
+          };
+          renderTeachingBoard(media, question, {
+            steps: steps,
+            code: code,
+            followUpQuestions: followUpQuestions,
+            contentType: contentType,
+            level: level,
+            timeComplexity: timeComplexity,
+            spaceComplexity: spaceComplexity,
+            interviewFeedback: interviewFeedback
+          });
+        }
+
+        // Audio
+        if (audio) {
+          document.getElementById('audioSection').innerHTML = `<audio controls src="${audio}"></audio>`;
+          document.getElementById('audioCard').classList.add('visible');
+        }
+
+      } catch (error) {
+        console.error('Error:', error.message, error);
+        document.getElementById('loading').innerText = '';
+        
+        let errorMsg = 'Network error. Please try again.';
+        if (error.name === 'AbortError') {
+          errorMsg = 'Request timed out. The server is taking too long to respond. Please try again.';
+        } else if (error instanceof TypeError) {
+          errorMsg = 'Connection error. Please check if the server is running.';
+        }
+        
+        document.getElementById('explanation').innerHTML = `<div class="error-message">${errorMsg}</div>`;
+        document.getElementById('explanationCard').classList.add('visible');
+      }
+    }
+
+    // Parse explanation into numbered steps
+    function parseExplanationSteps(explanation) {
+      const lines = explanation.split('\n').filter(l => l.trim());
+      const steps = [];
+      let currentStep = '';
+
+      lines.forEach(line => {
+        const match = line.match(/^(\d+)\.\s*/);
+        if (match) {
+          if (currentStep) steps.push(currentStep.trim());
+          currentStep = line.replace(/^\d+\.\s*/, '').trim();
+        } else {
+          if (currentStep) currentStep += ' ' + line.trim();
+          else currentStep = line.trim();
+        }
+      });
+
+      if (currentStep) steps.push(currentStep.trim());
+      return steps.length > 0 ? steps : [explanation];
+    }
+
+    // Animate typing effect for a step
+    function typeWriterEffect(element, text, speed = 30) {
+      return new Promise((resolve) => {
+        let charIndex = 0;
+        element.textContent = '';
+
+        function typeChar() {
+          if (charIndex < text.length) {
+            element.textContent += text.charAt(charIndex);
+            charIndex++;
+            setTimeout(typeChar, speed);
+          } else {
+            resolve();
+          }
+        }
+
+        typeChar();
+      });
+    }
+
+    function renderTeachingBoard(media, question, additionalData = {}) {
+      currentBoardCode = media.codeExamples || additionalData.code || '';
+      const steps = additionalData.steps && additionalData.steps.length > 0 
+        ? additionalData.steps 
+        : parseExplanationSteps(document.getElementById('explanation').innerText || '');
+      
+      const hasCode = currentBoardCode && currentBoardCode.trim().length > 0;
+      const contentType = additionalData.contentType || 'both';
+      // prefer server-provided follow-ups; fall back to cached lastFollowUps
+      let followUpQuestions = additionalData.followUpQuestions || [];
+      if ((!Array.isArray(followUpQuestions) || followUpQuestions.length === 0) && Array.isArray(lastFollowUps) && lastFollowUps.length > 0) {
+        followUpQuestions = lastFollowUps;
+      }
+      console.log('renderTeachingBoard: followUpQuestions ->', followUpQuestions, 'lastFollowUps ->', lastFollowUps);
+      const interviewFeedback = additionalData.interviewFeedback || { clarity: 0, technicalDepth: 0, coverage: 0, overallScore: 0 };
+
+      // Determine which sections to show based on contentType
+      const showExplanation = contentType === 'explain' || contentType === 'both';
+      const showCode = contentType === 'code' || contentType === 'both';
+
+      // Create feedback card HTML
+      const feedbackHtml = `
+      <div class="interview-feedback-card" style="margin-top: 16px; padding: 16px; background: linear-gradient(135deg, rgba(14, 165, 164, 0.1), rgba(31, 60, 136, 0.1)); border-radius: 8px; border-left: 4px solid #0ea5a4;">
+        <h4 style="margin-top: 0; margin-bottom: 12px; color: #0ea5a4; font-size: 16px;">📊 Interview Evaluation</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
+          <div class="feedback-score">
+            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Clarity</div>
+            <div style="font-size: 24px; font-weight: bold; color: #0ea5a4; margin-top: 4px;">${interviewFeedback.clarity}/10</div>
+            <div style="width: 100%; height: 4px; background: rgba(14, 165, 164, 0.2); border-radius: 2px; margin-top: 6px; overflow: hidden;">
+              <div style="width: ${Math.min(interviewFeedback.clarity * 10, 100)}%; height: 100%; background: linear-gradient(90deg, #0ea5a4, #06b6d4);"></div>
+            </div>
+          </div>
+          <div class="feedback-score">
+            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Technical Depth</div>
+            <div style="font-size: 24px; font-weight: bold; color: #0ea5a4; margin-top: 4px;">${interviewFeedback.technicalDepth}/10</div>
+            <div style="width: 100%; height: 4px; background: rgba(14, 165, 164, 0.2); border-radius: 2px; margin-top: 6px; overflow: hidden;">
+              <div style="width: ${Math.min(interviewFeedback.technicalDepth * 10, 100)}%; height: 100%; background: linear-gradient(90deg, #0ea5a4, #06b6d4);"></div>
+            </div>
+          </div>
+          <div class="feedback-score">
+            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Coverage</div>
+            <div style="font-size: 24px; font-weight: bold; color: #0ea5a4; margin-top: 4px;">${interviewFeedback.coverage}/10</div>
+            <div style="width: 100%; height: 4px; background: rgba(14, 165, 164, 0.2); border-radius: 2px; margin-top: 6px; overflow: hidden;">
+              <div style="width: ${Math.min(interviewFeedback.coverage * 10, 100)}%; height: 100%; background: linear-gradient(90deg, #0ea5a4, #06b6d4);"></div>
+            </div>
+          </div>
+          <div class="feedback-score" style="grid-column: 1 / -1;">
+            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Overall Score</div>
+            <div style="font-size: 28px; font-weight: bold; color: #1f3c88; margin-top: 4px;">${interviewFeedback.overallScore}%</div>
+            <div style="width: 100%; height: 6px; background: rgba(31, 60, 136, 0.2); border-radius: 3px; margin-top: 6px; overflow: hidden;">
+              <div style="width: ${Math.min(interviewFeedback.overallScore, 100)}%; height: 100%; background: linear-gradient(90deg, #1f3c88, #0ea5a4);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      `;
+
+      const boardHtml = `
+        <div class="teaching-board-container">
+          ${media.image ? `<img class="media-image" src="${media.image}" alt="Diagram" style="margin-bottom: 16px;">` : ''}
+          <div class="blackboard-board">
+            <div class="board-controls">
+              ${showExplanation ? '<button class="board-tab-btn active" id="board-explain-tab" onclick="switchBoardMode(\'explain\')">📌 Explanation</button>' : ''}
+              ${showCode && hasCode ? '<button class="board-tab-btn" id="board-code-tab" onclick="switchBoardMode(\'code\')">💻 Code</button>' : ''}
+              <div class="board-step-counter" id="stepCounter"></div>
+            </div>
+            <div class="board-content-area" id="boardContent"></div>
+            <div class="board-buttons">
+              ${showExplanation ? '<button class="board-btn" id="nextStepBtn" onclick="nextBoardStep()">Next Step ➜</button>' : ''}
+              <button class="board-btn secondary" onclick="playBoardAudio(\'${(media.audioPath || '').replace(/'/g, "\\'")}\');" title="Play Audio Walkthrough">🎙️ Listen</button>
+              <button class="board-btn secondary" id="resetBtn" onclick="resetBoardSteps()" style="display:none;">↻ Restart</button>
+              ${showCode && hasCode ? '<button class="board-btn secondary" id="copyCode" onclick="copyBoardCode()" title="Copy to Clipboard">📋 Copy</button>' : ''}
+            </div>
+          </div>
+          ${feedbackHtml}
+        </div>
+        ${followUpQuestions.length > 0 ? `
+          <div class="followup-section">
+            <h4>💡 Follow-up Interview Questions</h4>
+            <ol>
+              ${followUpQuestions.map(q => `<li>${q}</li>`).join('')}
+            </ol>
+          </div>
+          ` : ''}
+      `;
+
+      document.getElementById('teachingBoard').innerHTML = boardHtml;
+        // Persist follow-ups to localStorage for reliability across refreshes
+        if (Array.isArray(followUpQuestions) && followUpQuestions.length > 0) {
+          lastFollowUps = followUpQuestions.slice(0, 5);
+          try { localStorage.setItem('lastFollowUps', JSON.stringify(lastFollowUps)); } catch (e) { /* ignore */ }
+        } else {
+          // ensure we attempt to restore from storage if any
+          try { lastFollowUps = JSON.parse(localStorage.getItem('lastFollowUps') || '[]'); } catch (e) { lastFollowUps = lastFollowUps || []; }
+        }
+
+        // Attach safe click listeners to follow-up list items (avoid inline onclick quoting issues)
+        const followItems = document.querySelectorAll('#teachingBoard .followup-section li');
+        followItems.forEach(li => {
+          li.style.cursor = 'pointer';
+          li.addEventListener('click', () => {
+            const q = li.textContent.trim();
+            console.log('followup clicked:', q);
+            // Use selectTopic which autofills and triggers askTutor
+            selectTopic(q);
+          });
+        });
+      
+      // Store state
+      window.teachingState = {
+        steps: steps,
+        currentStep: -1,
+        mode: showExplanation ? 'explain' : (showCode ? 'code' : 'explain'),
+        codeExample: currentBoardCode,
+        totalSteps: steps.length,
+        contentType: contentType
+      };
+
+      const initialMode = showExplanation ? 'explain' : (showCode ? 'code' : 'explain');
+      switchBoardMode(initialMode);
+      document.getElementById('teachingCard').classList.add('visible');
+    }
+
+    function copyBoardCode() {
+      const code = window.teachingState?.codeExample || '';
+      if (!code) {
+        alert('No code to copy');
+        return;
+      }
+      
+      navigator.clipboard.writeText(code).then(() => {
+        const btn = document.getElementById('copyCode');
+        if (btn) {
+          const original = btn.textContent;
+          btn.textContent = '✅ Copied!';
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 2000);
+        }
+      }).catch(err => {
+        console.error('Failed to copy:', err);
+        alert('Failed to copy code');
+      });
+    }
+
+    async function nextBoardStep() {
+      const state = window.teachingState;
+      if (!state) return;
+
+      if (state.mode === 'explain') {
+        state.currentStep++;
+        if (state.currentStep < state.steps.length) {
+          await renderStep(state.currentStep);
+          document.getElementById('stepCounter').textContent = `Step ${state.currentStep + 1} of ${state.totalSteps}`;
+
+          // Show reset button when at last step
+          if (state.currentStep === state.totalSteps - 1) {
+            document.getElementById('nextStepBtn').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'inline-block';
+          }
+        }
+      } else if (state.mode === 'code') {
+        // For code, just toggle back to explanation
+        switchBoardMode('explain');
+      }
+    }
+
+    function resetBoardSteps() {
+      const state = window.teachingState;
+      if (!state) return;
+      
+      state.currentStep = -1;
+      document.getElementById('boardContent').innerHTML = '';
+      document.getElementById('stepCounter').textContent = '';
+      document.getElementById('nextStepBtn').style.display = 'inline-block';
+      document.getElementById('resetBtn').style.display = 'none';
+      nextBoardStep();
+    }
+
+    async function renderStep(stepIndex) {
+      const state = window.teachingState;
+      if (!state || stepIndex >= state.steps.length) return;
+
+      const contentArea = document.getElementById('boardContent');
+      const stepText = state.steps[stepIndex];
+
+      const stepHtml = `
+        <div class="step-item">
+          <span class="step-number">${stepIndex + 1}</span>
+          <span class="step-text" id="stepContent"></span>
+        </div>
+      `;
+
+      contentArea.innerHTML = stepHtml;
+      const stepContent = document.getElementById('stepContent');
+
+      // Typing animation effect (fast, ~50ms per char)
+      await typeWriterEffect(stepContent, stepText, 50);
+    }
+
+    function switchBoardMode(mode) {
+      const state = window.teachingState;
+      if (!state) return;
+
+      state.mode = mode;
+      state.currentStep = -1;
+
+      // Update button states - handle cases where tabs may not exist
+      const explainTab = document.getElementById('board-explain-tab');
+      const codeTab = document.getElementById('board-code-tab');
+      
+      if (explainTab) {
+        explainTab.classList.toggle('active', mode === 'explain');
+      }
+      if (codeTab) {
+        codeTab.classList.toggle('active', mode === 'code');
+      }
+
+      const contentArea = document.getElementById('boardContent');
+      const nextBtn = document.getElementById('nextStepBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const stepCounter = document.getElementById('stepCounter');
+
+      if (mode === 'explain') {
+        contentArea.innerHTML = '<p style="color: #a8e6e1; margin: 0; padding: 8px 0;">Click "Next Step" to begin the walkthrough...</p>';
+        if (nextBtn) {
+          nextBtn.style.display = 'inline-block';
+          nextBtn.innerText = 'Next Step ➜';
+          nextBtn.onclick = () => nextBoardStep();
+        }
+        if (resetBtn) resetBtn.style.display = 'none';
+        if (stepCounter) stepCounter.textContent = '';
+      } else if (mode === 'code') {
+        // Display code with proper formatting in <pre> tag
+        const code = (state.codeExample || '').trim();
+        const escaped = code
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+        
+        contentArea.innerHTML = `<pre style="margin: 0; padding: 12px; background: rgba(0,0,0,0.3); border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.6; color: #a8e6e1; font-family: 'Courier New', monospace;">${escaped}</pre>`;
+        if (nextBtn) {
+          nextBtn.innerText = '← Back to Steps';
+          nextBtn.onclick = () => switchBoardMode('explain');
+        }
+        if (resetBtn) resetBtn.style.display = 'none';
+        if (stepCounter) stepCounter.textContent = '';
+      }
+    }
+
+    function playBoardAudio(audioUrl) {
+      const btn = event && event.target ? event.target : document.querySelector('[title="Play Audio Walkthrough"]');
+      if (!btn) return;
+
+      const isPlaying = document.getElementById('header').classList.contains('speaking');
+
+      if (isPlaying) {
+        if (currentAudioController) currentAudioController.stop();
+        currentAudioController = null;
+        btn.textContent = '🎙️ Listen';
+      } else {
+        btn.textContent = '⏸️ Stop';
+        const explText = document.getElementById('explanation').innerText || '';
+        currentAudioController = playTextWithAvatar(explText, audioUrl);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', updateProgressTracker);
+
+    /* Learning Plan UI Helpers */
+    function openLearningPlanForm() {
+      document.getElementById('learningPlanModal').style.display = 'flex';
+    }
+
+    function closeLearningPlanForm() {
+      document.getElementById('learningPlanModal').style.display = 'none';
+    }
+
+    async function submitLearningPlan() {
+      const durationInDays = Number(document.getElementById('planDuration').value) || 14;
+      const target = document.getElementById('planTarget').value || 'Placement';
+
+      closeLearningPlanForm();
+      const loadingEl = document.getElementById('loading');
+      loadingEl.innerText = 'Generating your personalized learning plan...';
+      loadingEl.style.display = 'block';
+      
+      // Show avatar speaking while generating
+      setHeaderSpeaking(true);
+      const AnnounceText = 'I am creating a customized learning roadmap for you. This plan will guide your preparation journey.';
+      playTextWithAvatar(AnnounceText, null);
+
+      try {
+        const resp = await fetch('/api/tutor/learning-plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ durationInDays, target })
+        });
+
+        const json = await resp.json();
+        loadingEl.style.display = 'none';
+        setHeaderSpeaking(false);
+
+        if (!json || !json.success) {
+          document.getElementById('learningPlanContent').innerHTML = `<div class="error-message">Failed to generate learning plan. Please try again.</div>`;
+          document.getElementById('learningPlanCard').classList.add('visible');
+          return;
+        }
+
+        // Render simple sectioned plan (server returns plain text with weeks)
+        const planText = json.learningPlan || '';
+        const usedFallback = json.usedFallback || false;
+        
+        // Keep simple formatting: line breaks and bold-like headings using <strong>
+        // Convert lines that start with 'Week' into bold headings
+        const html = planText.split('\n').map(line => {
+          if (/^\s*Week\s*\d+/i.test(line)) return `<div style="margin-top:10px;"><strong>${line.trim()}</strong></div>`;
+          if (/^\s*-\s*/.test(line)) return `<div style="margin-left:12px;">${line.trim().replace(/^-/,'•')}</div>`;
+          return `<div>${line}</div>`;
+        }).join('');
+
+        // Add fallback notice if applicable
+        const fallbackNotice = usedFallback ? `<div style="margin-bottom:12px; padding:8px; background:rgba(245,158,11,0.1); border-left:3px solid #f59e0b; font-size:12px; color:#92400e;">ℹ️ Using template-based plan. For AI-generated plans, ensure GROQ_API_KEY is configured.</div>` : '';
+        
+        document.getElementById('learningPlanContent').innerHTML = fallbackNotice + html;
+        document.getElementById('learningPlanCard').classList.add('visible');
+      } catch (err) {
+        console.error('Learning plan error:', err);
+        loadingEl.style.display = 'none';
+        setHeaderSpeaking(false);
+        document.getElementById('learningPlanContent').innerHTML = `<div class="error-message">Network error. Please try again.</div>`;
+        document.getElementById('learningPlanCard').classList.add('visible');
       }
     }
   </script>
-
 </body>
 </html>
 

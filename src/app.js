@@ -4,6 +4,7 @@
 
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const tutorRoutes = require('./routes/tutor');
 
 const app = express();
@@ -15,11 +16,20 @@ app.use(express.urlencoded({ extended: true }));
 // Serve frontend + public folder
 app.use(express.static(path.join(__dirname, '../public')));
 
-// ✅ Serve images folder properly
-app.use('/images', express.static(path.join(__dirname, '../public/images')));
+// Ensure public images and audio directories exist at project root
+const IMAGES_DIR = path.join(__dirname, '../public/images');
+const AUDIO_DIR = path.join(__dirname, '../audio');
 
-// ✅ Serve audio from src/audio
-app.use('/audio', express.static(path.join(__dirname, 'audio')));
+try {
+  fs.mkdirSync(IMAGES_DIR, { recursive: true });
+  fs.mkdirSync(AUDIO_DIR, { recursive: true });
+} catch (err) {
+  console.error('Error ensuring static directories exist:', err);
+}
+
+// Serve images and audio from project-root locations
+app.use('/images', express.static(IMAGES_DIR));
+app.use('/audio', express.static(AUDIO_DIR));
 
 // Logging
 app.use((req, res, next) => {
@@ -32,11 +42,8 @@ app.use('/api/tutor', tutorRoutes);
 
 // Health
 app.get('/health', (req, res) => {
-  res.json({
-    status: 'healthy',
-    timestamp: Date.now(),
-    uptime: process.uptime()
-  });
+  // Minimal health response for deployment checks
+  res.json({ status: 'OK' });
 });
 
 // 404

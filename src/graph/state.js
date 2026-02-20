@@ -30,6 +30,16 @@ const TutorStateSchema = {
     type: 'string',
     description: 'User question to answer'
   },
+  // Mode: 'learn' | 'interview'
+  mode: {
+    type: 'string',
+    description: "Learning mode: 'learn' or 'interview'"
+  },
+  // Content type: 'explain' | 'code' | 'both'
+  contentType: {
+    type: 'string',
+    description: "Content requested: 'explain', 'code' or 'both'"
+  },
   durationMinutes: {
     type: 'number',
     description: 'Target duration in minutes (2-5)'
@@ -99,6 +109,8 @@ function createInitialState(input) {
   return {
     // Input
     question: input.question,
+      mode: input.mode || 'learn',
+      contentType: input.contentType || 'both',
     durationMinutes: Math.max(2, Math.min(5, input.durationMinutes || 3)),
     includeMedia: input.includeMedia !== false,
 

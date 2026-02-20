@@ -3,7 +3,7 @@
  * Validates that question is placement-relevant and safe
  */
 
-const { isPlacementRelevant } = require('../../middleware/guardrails');
+const { isPlacementQuestion } = require('../../middleware/guardrails');
 
 /**
  * Guardrail validation node
@@ -14,13 +14,13 @@ async function guardrailNode(state) {
   const { question } = state;
 
   // Check if question is valid and placement-relevant
-  const isValid = isPlacementRelevant(question);
+  const validation = isPlacementQuestion(question);
 
-  if (!isValid) {
+  if (!validation.passedGuardrails) {
     return {
       ...state,
       passedGuardrails: false,
-      guardrailError: 'Question is not related to placement preparation topics. Please ask about MERN Stack, System Design, DSA, etc.'
+      guardrailError: validation.reason || 'Question is not related to placement preparation topics. Please ask about MERN Stack, System Design, DSA, etc.'
     };
   }
 

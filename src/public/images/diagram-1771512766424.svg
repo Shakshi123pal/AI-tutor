@@ -1,0 +1,16 @@
+
+<svg width="800" height="400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="400" fill="#071431"/>
+  <text x="50%" y="30" font-size="22" fill="#e6eef8" text-anchor="middle">System Design Overview</text>
+  <circle cx="150" cy="120" r="40" fill="#0ea5a4"/>
+  <text x="150" y="125" font-size="12" fill="#06201f" text-anchor="middle">Client</text>
+  <rect x="300" y="80" width="200" height="60" rx="6" fill="#1f6feb"/>
+  <text x="400" y="115" font-size="12" fill="#eaf2ff" text-anchor="middle">API Gateway / Load Balancer</text>
+  <rect x="150" y="200" width="120" height="60" rx="6" fill="#f59e0b"/>
+  <rect x="340" y="200" width="120" height="60" rx="6" fill="#f59e0b"/>
+  <rect x="530" y="200" width="120" height="60" rx="6" fill="#f59e0b"/>
+  <text x="200" y="235" font-size="12" fill="#2b1600" text-anchor="middle">Server 1</text>
+  <text x="390" y="235" font-size="12" fill="#2b1600" text-anchor="middle">Server 2</text>
+  <text x="580" y="235" font-size="12" fill="#2b1600" text-anchor="middle">Server 3</text>
+</svg>
+      
