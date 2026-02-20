@@ -1960,8 +1960,11 @@
           if ('onboundary' in utter) {
             utter.onboundary = (ev) => {
               try {
-                const idx = ev.charIndex || 0;
-                if (stepContent) stepContent.textContent = textToRead.substring(0, idx);
+                // Only update text if still playing (not paused)
+                if (window.teachingState && window.teachingState.typewriterRunning) {
+                  const idx = ev.charIndex || 0;
+                  if (stepContent) stepContent.textContent = textToRead.substring(0, idx);
+                }
               } catch (err) { /* ignore */ }
             };
             utter.onend = () => {
